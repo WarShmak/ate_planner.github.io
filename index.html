@@ -35,8 +35,6 @@
       border-radius: 22px;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      position: relative;
-      overflow: hidden;
     }
     h1, h2 { margin: 0 0 10px; font-weight: 700; }
     h1 { font-size: 23px; }
@@ -62,32 +60,39 @@
       gap: 8px;
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    button:hover, .btn-link:hover { background: rgba(255, 93, 158, 0.16); border-color: var(--accent); }
-    button.selected { background: linear-gradient(135deg, var(--accent), #d9387a); border-color: transparent; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:hover:not(:disabled), .btn-link:hover {
+      background: rgba(255, 93, 158, 0.16);
+      border-color: var(--accent);
+    }
+    button.selected {
+      background: linear-gradient(135deg, var(--accent), #d9387a);
+      border-color: transparent;
+    }
     .primary {
       background: linear-gradient(135deg, var(--accent), #d9387a);
       border: none;
     }
-    .primary:hover { filter: brightness(1.06); }
     .invite-arena {
       position: relative;
-      height: 130px;
+      height: 140px;
       margin-top: 12px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px dashed var(--border);
+      touch-action: manipulation;
     }
     #yesBtn {
       position: absolute;
-      left: 16px;
-      top: 38px;
-      width: calc(50% - 24px);
+      left: 14px;
+      top: 44px;
+      width: calc(50% - 20px);
     }
     #noBtn {
       position: absolute;
-      right: 16px;
-      top: 38px;
-      width: calc(50% - 24px);
+      right: 14px;
+      top: 44px;
+      width: calc(50% - 20px);
       background: rgba(255, 255, 255, 0.08);
     }
     .summary {
@@ -102,11 +107,11 @@
     .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
     .summary span { color: var(--muted); }
     .hint { font-size: 12px; color: var(--accent-2); margin-top: 10px; min-height: 18px; }
+    .fallback-link { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); word-break: break-all; }
   </style>
 </head>
 <body>
   <div class="card">
-    <!-- Шаг 0: приглашение с убегающей кнопкой "Нет" -->
     <section class="step active" id="step-0">
       <h1>Муся, пойдём на свидание 30 декабря? ✨</h1>
       <p>Выбери ответ ниже — но кнопка «Нет» сегодня явно не в настроении.</p>
@@ -117,7 +122,6 @@
       <div class="hint" id="noHint"></div>
     </section>
 
-    <!-- Шаг 1: время -->
     <section class="step" id="step-1">
       <h2>1. Во сколько встречаемся 30 декабря?</h2>
       <div class="options" data-field="time">
@@ -129,7 +133,6 @@
       <button class="primary" id="toStep2" type="button" disabled>Далее</button>
     </section>
 
-    <!-- Шаг 2: место -->
     <section class="step" id="step-2">
       <h2>2. Где будем?</h2>
       <div class="options" data-field="place">
@@ -140,7 +143,6 @@
       <button class="primary" id="toStep3" type="button" disabled>Далее</button>
     </section>
 
-    <!-- Шаг 3: еда -->
     <section class="step" id="step-3">
       <h2>3. Что будем кушать?</h2>
       <div class="options" data-field="food">
@@ -151,7 +153,6 @@
       <button class="primary" id="toSummary" type="button" disabled>Показать отчёт</button>
     </section>
 
-    <!-- Шаг 4: отчёт и отправка в бота -->
     <section class="step" id="step-4">
       <h2>Готово! Вот наш план на 30 декабря 💌</h2>
       <div class="summary">
@@ -160,15 +161,14 @@
         <div><span>Место:</span><strong id="sumPlace">—</strong></div>
         <div><span>Еда:</span><strong id="sumFood">—</strong></div>
       </div>
-      <a class="btn-link primary" id="sendBotBtn" href="#" target="_blank" rel="noopener">
-        Отправить отчёт в бота
-      </a>
-      <div class="hint">Нажми кнопку — откроется бот и отчёт сразу уйдёт мне.</div>
+      <a class="btn-link primary" id="sendBotBtn" href="https://t.me/">Отправить отчёт в бота</a>
+      <div class="hint">Если бот не открылся автоматически, нажми на ссылку ниже:</div>
+      <a class="fallback-link" id="fallbackLink" href="https://t.me/"></a>
     </section>
   </div>
 
   <script>
-    // Укажите username вашего бота БЕЗ @
+    // Замените на username вашего бота БЕЗ @
     const BOT_USERNAME = "your_bot_username";
 
     const LABELS = {
@@ -178,37 +178,63 @@
     };
 
     const state = { time: null, place: null, food: null };
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const showStep = (idx) => {
+    function showStep(idx) {
       document.querySelectorAll(".step").forEach((s, i) => s.classList.toggle("active", i === idx));
-    };
+    }
 
-    // Убегающая кнопка "Нет"
     const arena = document.getElementById("arena");
     const noBtn = document.getElementById("noBtn");
     const noHint = document.getElementById("noHint");
-    const phrases = [
-      "Не-а, мимо!",
-      "Кнопка сбежала 🏃‍♀️",
-      "Попробуй нажать «Да» ♥",
-      "Этот вариант недоступен",
-    ];
+    const phrases = ["Не-а, мимо!", "Кнопка сбежала 🏃‍♀️", "Попробуй «Да» ♥", "Этот вариант недоступен"];
     let escapes = 0;
 
     function evadeNo(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       const maxX = Math.max(8, arena.clientWidth - noBtn.offsetWidth - 8);
       const maxY = Math.max(8, arena.clientHeight - noBtn.offsetHeight - 8);
       const x = Math.floor(Math.random() * maxX);
       const y = Math.floor(Math.random() * maxY);
-      noBtn.style.left = `${x}px`;
+      noBtn.style.left = x + "px";
       noBtn.style.right = "auto";
-      noBtn.style.top = `${y}px`;
+      noBtn.style.top = y + "px";
       noHint.textContent = phrases[escapes % phrases.length];
       escapes += 1;
-      tg?.HapticFeedback?.impact
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    }
+
+    noBtn.addEventListener("pointerenter", evadeNo);
+    noBtn.addEventListener("touchstart", evadeNo, { passive: false });
+    noBtn.addEventListener("click", evadeNo);
+
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      showStep(1);
+    });
+
+    function bindGroup(field, nextBtnId, onNext) {
+      const container = document.querySelector('.options[data-field="' + field + '"]');
+      const nextBtn = document.getElementById(nextBtnId);
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          container.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state[field] = btn.dataset.value;
+          nextBtn.disabled = false;
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+        });
+      });
+      nextBtn.addEventListener("click", onNext);
+    }
+
+    bindGroup("time", "toStep2", () => showStep(2));
+    bindGroup("place", "toStep3", () => showStep(3));
+    bindGroup("food", "toSummary", () => {
+      document.getElementById("sumTime").textContent = LABELS.time[state.time];
+      document.getElementById("sumPlace").textContent = LABELS.place[state.place];
+      document.getElementById("sumFood").textContent = LABELS.food[state.food

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Свидание 30 декабря</title>
+  <title>Свидание 30 декабря — @planerswidania_bot</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -161,15 +161,14 @@
         <div><span>Место:</span><strong id="sumPlace">—</strong></div>
         <div><span>Еда:</span><strong id="sumFood">—</strong></div>
       </div>
-      <a class="btn-link primary" id="sendBotBtn" href="https://t.me/">Отправить отчёт в бота</a>
+      <a class="btn-link primary" id="sendBotBtn" href="https://t.me/planerswidania_bot">Отправить отчёт в бота</a>
       <div class="hint">Если бот не открылся автоматически, нажми на ссылку ниже:</div>
-      <a class="fallback-link" id="fallbackLink" href="https://t.me/"></a>
+      <a class="fallback-link" id="fallbackLink" href="https://t.me/planerswidania_bot"></a>
     </section>
   </div>
 
   <script>
-    // Замените на username вашего бота БЕЗ @
-    const BOT_USERNAME = "your_bot_username";
+    const BOT_USERNAME = "planerswidania_bot";
 
     const LABELS = {
       time: { "1400": "14:00", "1600": "16:00", "1800": "18:00", "2000": "20:00" },
@@ -237,4 +236,26 @@
     bindGroup("food", "toSummary", () => {
       document.getElementById("sumTime").textContent = LABELS.time[state.time];
       document.getElementById("sumPlace").textContent = LABELS.place[state.place];
-      document.getElementById("sumFood").textContent = LABELS.food[state.food
+      document.getElementById("sumFood").textContent = LABELS.food[state.food];
+
+      const cleanBot = BOT_USERNAME.replace(/^@/, "").trim();
+      const deepLink = "https://t.me/" + cleanBot + "?start=date_30dec_" + state.time + "_" + state.place + "_" + state.food;
+
+      const sendBtn = document.getElementById("sendBotBtn");
+      const fallback = document.getElementById("fallbackLink");
+      sendBtn.href = deepLink;
+      fallback.href = deepLink;
+      fallback.textContent = deepLink;
+
+      sendBtn.onclick = (e) => {
+        if (tg && typeof tg.openTelegramLink === "function") {
+          e.preventDefault();
+          tg.openTelegramLink(deepLink);
+        }
+      };
+
+      showStep(4);
+    });
+  </script>
+</body>
+</html>

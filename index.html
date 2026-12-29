@@ -2,343 +2,213 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Свидание 30 декабря</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #0f0d15;
+      --card: #1a1626;
+      --text: #f7f4ff;
+      --muted: #b6aecf;
+      --accent: #ff5d9e;
+      --accent-2: #ff94c2;
+      --border: rgba(255, 255, 255, 0.12);
     }
-
-    html, body {
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100%;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(244, 63, 94, 0.22), transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.18), transparent 45%),
-        #0b0912;
-      color: #f8fafc;
-      overflow-x: hidden;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #28193d, var(--bg) 65%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
     }
-
-    .glass {
-      background: rgba(24, 18, 36, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .choice-btn {
-      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .choice-btn:active {
-      transform: scale(0.97);
-    }
-    .choice-btn.selected {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.32), rgba(192, 38, 211, 0.28));
-      border-color: rgba(251, 113, 133, 0.85);
-      box-shadow: 0 0 24px rgba(244, 63, 94, 0.28);
-    }
-
-    #arena {
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       position: relative;
-      height: 165px;
-      border-radius: 1.25rem;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px dashed rgba(255, 255, 255, 0.14);
       overflow: hidden;
     }
-
+    h1, h2 { margin: 0 0 10px; font-weight: 700; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 19px; }
+    p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .options { display: grid; gap: 10px; margin-bottom: 16px; }
+    button, .btn-link {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover, .btn-link:hover { background: rgba(255, 93, 158, 0.16); border-color: var(--accent); }
+    button.selected { background: linear-gradient(135deg, var(--accent), #d9387a); border-color: transparent; }
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #d9387a);
+      border: none;
+    }
+    .primary:hover { filter: brightness(1.06); }
+    .invite-arena {
+      position: relative;
+      height: 130px;
+      margin-top: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border);
+    }
+    #yesBtn {
+      position: absolute;
+      left: 16px;
+      top: 38px;
+      width: calc(50% - 24px);
+    }
     #noBtn {
       position: absolute;
-      left: 58%;
-      top: 56px;
-      transition: left 0.18s ease, top 0.18s ease, transform 0.15s ease;
-      touch-action: none;
+      right: 16px;
+      top: 38px;
+      width: calc(50% - 24px);
+      background: rgba(255, 255, 255, 0.08);
     }
+    .summary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+    .summary span { color: var(--muted); }
+    .hint { font-size: 12px; color: var(--accent-2); margin-top: 10px; min-height: 18px; }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-  <main class="w-full max-w-md flex flex-col gap-4">
-
-    <!-- Прогресс-бар -->
-    <div class="flex items-center gap-1.5 px-1">
-      <div class="step-dot h-1.5 flex-1 rounded-full bg-rose-500"></div>
-      <div class="step-dot h-1.5 flex-1 rounded-full bg-white/15"></div>
-      <div class="step-dot h-1.5 flex-1 rounded-full bg-white/15"></div>
-      <div class="step-dot h-1.5 flex-1 rounded-full bg-white/15"></div>
-      <div class="step-dot h-1.5 flex-1 rounded-full bg-white/15"></div>
-    </div>
-
-    <!-- ШАГ 0: Приглашение с убегающей кнопкой "Нет" -->
-    <section id="step0" class="glass rounded-3xl p-5 flex flex-col gap-4 text-center">
-      <div class="text-4xl">💌</div>
-      <div>
-        <h1 class="text-xl font-bold">Пойдёшь со мной на свидание 30 декабря?</h1>
-        <p class="text-xs text-slate-300 mt-1.5">
-          Давай соберём идеальный план вечера — от времени до вкусняшек ✨
-        </p>
+<body>
+  <div class="card">
+    <!-- Шаг 0: приглашение с убегающей кнопкой "Нет" -->
+    <section class="step active" id="step-0">
+      <h1>Муся, пойдём на свидание 30 декабря? ✨</h1>
+      <p>Выбери ответ ниже — но кнопка «Нет» сегодня явно не в настроении.</p>
+      <div class="invite-arena" id="arena">
+        <button class="primary" id="yesBtn" type="button">Да ♥</button>
+        <button id="noBtn" type="button">Нет</button>
       </div>
-
-      <div id="arena">
-        <button
-          id="yesBtn"
-          type="button"
-          class="absolute left-5 top-[56px] px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white font-semibold text-sm shadow-lg shadow-rose-500/30 active:scale-95 transition-transform"
-        >
-          Да! 💖
-        </button>
-        <button
-          id="noBtn"
-          type="button"
-          class="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-slate-200 font-semibold text-sm"
-        >
-          Нет
-        </button>
-      </div>
-
-      <p id="dodgeHint" class="text-[11px] text-rose-300/90 min-h-[16px]"></p>
+      <div class="hint" id="noHint"></div>
     </section>
 
-    <!-- ШАГ 1: Выбор времени 30 декабря -->
-    <section id="step1" class="glass rounded-3xl p-5 hidden flex-col gap-4">
-      <div>
-        <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">Шаг 1 · Время</div>
-        <h2 class="text-lg font-bold mt-1">Во сколько встретимся 30 декабря?</h2>
+    <!-- Шаг 1: время -->
+    <section class="step" id="step-1">
+      <h2>1. Во сколько встречаемся 30 декабря?</h2>
+      <div class="options" data-field="time">
+        <button type="button" data-value="1400">🕒 14:00</button>
+        <button type="button" data-value="1600">🕓 16:00</button>
+        <button type="button" data-value="1800">🕕 18:00</button>
+        <button type="button" data-value="2000">🕗 20:00</button>
       </div>
-
-      <div class="grid grid-cols-2 gap-2.5" id="timeOptions">
-        <button type="button" data-val="12:00 (день)" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left">☀️ 12:00</button>
-        <button type="button" data-val="15:00 (после обеда)" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left">🌤 15:00</button>
-        <button type="button" data-val="18:00 (вечер)" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left">🌆 18:00</button>
-        <button type="button" data-val="20:30 (поздний вечер)" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left">🌙 20:30</button>
-      </div>
-
-      <button id="toStep2Btn" type="button" disabled class="w-full py-3 rounded-2xl bg-rose-500 disabled:opacity-40 text-white font-semibold text-sm transition-opacity">
-        Далее →
-      </button>
+      <button class="primary" id="toStep2" type="button" disabled>Далее</button>
     </section>
 
-    <!-- ШАГ 2: Выбор места -->
-    <section id="step2" class="glass rounded-3xl p-5 hidden flex-col gap-4">
-      <div>
-        <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">Шаг 2 · Место</div>
-        <h2 class="text-lg font-bold mt-1">Где проведём время?</h2>
+    <!-- Шаг 2: место -->
+    <section class="step" id="step-2">
+      <h2>2. Где будем?</h2>
+      <div class="options" data-field="place">
+        <button type="button" data-value="home">🏠 Дома</button>
+        <button type="button" data-value="billiards">🎱 Бильярд</button>
+        <button type="button" data-value="walk">🌙 Просто прогулка</button>
       </div>
-
-      <div class="flex flex-col gap-2.5" id="placeOptions">
-        <button type="button" data-val="Дома (уютный вечер)" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left flex items-center justify-between">
-          <span>🏠 Дома</span>
-          <span class="text-xs text-slate-400">Плед, кино и тепло</span>
-        </button>
-        <button type="button" data-val="Бильярд" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left flex items-center justify-between">
-          <span>🎱 Бильярд</span>
-          <span class="text-xs text-slate-400">Азарт и смех</span>
-        </button>
-        <button type="button" data-val="Просто прогулка" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left flex items-center justify-between">
-          <span>🚶‍♀️ Просто прогулка</span>
-          <span class="text-xs text-slate-400">Огни города и разговоры</span>
-        </button>
-      </div>
-
-      <div class="flex gap-2">
-        <button type="button" data-back="1" class="px-4 py-3 rounded-2xl bg-white/10 text-sm font-medium">←</button>
-        <button id="toStep3Btn" type="button" disabled class="flex-1 py-3 rounded-2xl bg-rose-500 disabled:opacity-40 text-white font-semibold text-sm transition-opacity">
-          Далее →
-        </button>
-      </div>
+      <button class="primary" id="toStep3" type="button" disabled>Далее</button>
     </section>
 
-    <!-- ШАГ 3: Выбор еды -->
-    <section id="step3" class="glass rounded-3xl p-5 hidden flex-col gap-4">
-      <div>
-        <div class="text-xs uppercase tracking-wider text-rose-300 font-semibold">Шаг 3 · Еда</div>
-        <h2 class="text-lg font-bold mt-1">Что будем кушать?</h2>
+    <!-- Шаг 3: еда -->
+    <section class="step" id="step-3">
+      <h2>3. Что будем кушать?</h2>
+      <div class="options" data-field="food">
+        <button type="button" data-value="sweet">🍰 Что-то вкусное и сладкое</button>
+        <button type="button" data-value="mcd">🍔 Макдоналдс</button>
+        <button type="button" data-value="cook">👩‍🍳 Что-то приготовим</button>
       </div>
-
-      <div class="flex flex-col gap-2.5" id="foodOptions">
-        <button type="button" data-val="Что-то вкусное и сладкое" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left flex items-center justify-between">
-          <span>🍰 Что-то вкусное и сладкое</span>
-          <span class="text-xs text-slate-400">Десерты и кофе</span>
-        </button>
-        <button type="button" data-val="Макдоналдс" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left flex items-center justify-between">
-          <span>🍟 Макдоналдс</span>
-          <span class="text-xs text-slate-400">Классика</span>
-        </button>
-        <button type="button" data-val="Что-то приготовим" class="choice-btn rounded-2xl p-3.5 border border-white/12 bg-white/5 text-sm font-medium text-left flex items-center justify-between">
-          <span>👩‍🍳 Что-то приготовим</span>
-          <span class="text-xs text-slate-400">Вместе на кухне</span>
-        </button>
-      </div>
-
-      <div class="flex gap-2">
-        <button type="button" data-back="2" class="px-4 py-3 rounded-2xl bg-white/10 text-sm font-medium">←</button>
-        <button id="toStep4Btn" type="button" disabled class="flex-1 py-3 rounded-2xl bg-rose-500 disabled:opacity-40 text-white font-semibold text-sm transition-opacity">
-          Посмотреть отчёт →
-        </button>
-      </div>
+      <button class="primary" id="toSummary" type="button" disabled>Показать отчёт</button>
     </section>
 
-    <!-- ШАГ 4: Отчёт и отправка в бота -->
-    <section id="step4" class="glass rounded-3xl p-5 hidden flex-col gap-4">
-      <div>
-        <div class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Готово!</div>
-        <h2 class="text-lg font-bold mt-1">Отчёт о нашем свидании</h2>
+    <!-- Шаг 4: отчёт и отправка в бота -->
+    <section class="step" id="step-4">
+      <h2>Готово! Вот наш план на 30 декабря 💌</h2>
+      <div class="summary">
+        <div><span>Дата:</span><strong>30 декабря</strong></div>
+        <div><span>Время:</span><strong id="sumTime">—</strong></div>
+        <div><span>Место:</span><strong id="sumPlace">—</strong></div>
+        <div><span>Еда:</span><strong id="sumFood">—</strong></div>
       </div>
-
-      <div id="reportCard" class="rounded-2xl bg-black/35 border border-white/12 p-4 text-sm space-y-2 leading-relaxed"></div>
-
-      <button
-        id="sendReportBtn"
-        type="button"
-        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-fuchsia-600 text-white font-semibold text-sm shadow-lg shadow-rose-500/30 active:scale-[0.98] transition-transform"
-      >
-        Отправить отчёт в бота 💌
-      </button>
-
-      <p id="sendStatus" class="text-xs text-center text-emerald-300 min-h-[16px]"></p>
+      <a class="btn-link primary" id="sendBotBtn" href="#" target="_blank" rel="noopener">
+        Отправить отчёт в бота
+      </a>
+      <div class="hint">Нажми кнопку — откроется бот и отчёт сразу уйдёт мне.</div>
     </section>
-
-  </main>
+  </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-      } catch (_) {}
-    }
+    // Укажите username вашего бота БЕЗ @
+    const BOT_USERNAME = "your_bot_username";
 
-    const plan = {
-      date: '30 декабря',
-      time: '',
-      place: '',
-      food: '',
-      dodges: 0,
+    const LABELS = {
+      time: { "1400": "14:00", "1600": "16:00", "1800": "18:00", "2000": "20:00" },
+      place: { home: "Дома", billiards: "Бильярд", walk: "Просто прогулка" },
+      food: { sweet: "Что-то вкусное и сладкое", mcd: "Макдоналдс", cook: "Что-то приготовим" },
     };
 
-    const steps = [0, 1, 2, 3, 4].map((i) => document.getElementById(`step${i}`));
-    const dots = Array.from(document.querySelectorAll('.step-dot'));
-
-    function goToStep(index) {
-      steps.forEach((el, i) => {
-        el.classList.toggle('hidden', i !== index);
-        el.classList.toggle('flex', i === index);
-      });
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('bg-rose-500', i <= index);
-        dot.classList.toggle('bg-white/15', i > index);
-      });
+    const state = { time: null, place: null, food: null };
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
+
+    const showStep = (idx) => {
+      document.querySelectorAll(".step").forEach((s, i) => s.classList.toggle("active", i === idx));
+    };
 
     // Убегающая кнопка "Нет"
-    const arena = document.getElementById('arena');
-    const noBtn = document.getElementById('noBtn');
-    const yesBtn = document.getElementById('yesBtn');
-    const dodgeHint = document.getElementById('dodgeHint');
-    const hints = [
-      'Не тот вариант 😉',
-      'Кнопка стесняется и убегает!',
-      'Попробуй нажать «Да» 💖',
-      '30 декабря уже ждёт нас!',
+    const arena = document.getElementById("arena");
+    const noBtn = document.getElementById("noBtn");
+    const noHint = document.getElementById("noHint");
+    const phrases = [
+      "Не-а, мимо!",
+      "Кнопка сбежала 🏃‍♀️",
+      "Попробуй нажать «Да» ♥",
+      "Этот вариант недоступен",
     ];
+    let escapes = 0;
 
-    function dodgeNoButton(e) {
-      if (e) e.preventDefault();
-      const arenaRect = arena.getBoundingClientRect();
-      const btnRect = noBtn.getBoundingClientRect();
-      const maxX = Math.max(8, arenaRect.width - btnRect.width - 10);
-      const maxY = Math.max(8, arenaRect.height - btnRect.height - 10);
-
-      const nextX = Math.floor(8 + Math.random() * maxX);
-      const nextY = Math.floor(8 + Math.random() * maxY);
-
-      noBtn.style.left = `${nextX}px`;
-      noBtn.style.top = `${nextY}px`;
-      plan.dodges += 1;
-      dodgeHint.textContent = hints[(plan.dodges - 1) % hints.length];
-    }
-
-    noBtn.addEventListener('pointerenter', dodgeNoButton);
-    noBtn.addEventListener('pointerdown', dodgeNoButton);
-    noBtn.addEventListener('click', dodgeNoButton);
-
-    yesBtn.addEventListener('click', () => goToStep(1));
-
-    // Выбор вариантов на шагах 1-3
-    function bindChoiceGroup(containerId, field, nextBtnId) {
-      const container = document.getElementById(containerId);
-      const nextBtn = document.getElementById(nextBtnId);
-      const buttons = Array.from(container.querySelectorAll('.choice-btn'));
-
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          buttons.forEach((b) => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          plan[field] = btn.dataset.val;
-          nextBtn.disabled = false;
-        });
-      });
-    }
-
-    bindChoiceGroup('timeOptions', 'time', 'toStep2Btn');
-    bindChoiceGroup('placeOptions', 'place', 'toStep3Btn');
-    bindChoiceGroup('foodOptions', 'food', 'toStep4Btn');
-
-    document.querySelectorAll('[data-back]').forEach((btn) => {
-      btn.addEventListener('click', () => goToStep(Number(btn.dataset.back)));
-    });
-
-    function buildReportText() {
-      return [
-        '📅 Дата: 30 декабря',
-        `⏰ Время: ${plan.time}`,
-        `📍 Место: ${plan.place}`,
-        `🍽 Еда: ${plan.food}`,
-        `🙈 Попыток нажать «Нет»: ${plan.dodges}`,
-      ].join('\n');
-    }
-
-    document.getElementById('toStep2Btn').addEventListener('click', () => goToStep(2));
-    document.getElementById('toStep3Btn').addEventListener('click', () => goToStep(3));
-    document.getElementById('toStep4Btn').addEventListener('click', () => {
-      document.getElementById('reportCard').innerHTML = `
-        <div>📅 <b>Дата:</b> 30 декабря</div>
-        <div>⏰ <b>Время:</b> ${plan.time}</div>
-        <div>📍 <b>Место:</b> ${plan.place}</div>
-        <div>🍽 <b>Еда:</b> ${plan.food}</div>
-        <div class="text-xs text-slate-400 pt-1">🙈 Убеганий от «Нет»: ${plan.dodges}</div>
-      `;
-      goToStep(4);
-    });
-
-    const sendStatus = document.getElementById('sendStatus');
-    document.getElementById('sendReportBtn').addEventListener('click', () => {
-      const payload = JSON.stringify({
-        date: plan.date,
-        time: plan.time,
-        place: plan.place,
-        food: plan.food,
-        dodges: plan.dodges,
-        text: buildReportText(),
-      });
-
-      if (tg && typeof tg.sendData === 'function') {
-        tg.sendData(payload);
-        sendStatus.textContent = 'Отчёт отправлен в бота!';
-      } else {
-        sendStatus.textContent = 'Предпросмотр отчёта (в Telegram отправится в бота): ' + plan.time + ' · ' + plan.place + ' · ' + plan.food;
-      }
-    });
-  </script>
-</body>
-</html>
+    function evadeNo(e) {
+      e.preventDefault();
+      const maxX = Math.max(8, arena.clientWidth - noBtn.offsetWidth - 8);
+      const maxY = Math.max(8, arena.clientHeight - noBtn.offsetHeight - 8);
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+      noBtn.style.left = `${x}px`;
+      noBtn.style.right = "auto";
+      noBtn.style.top = `${y}px`;
+      noHint.textContent = phrases[escapes % phrases.length];
+      escapes += 1;
+      tg?.HapticFeedback?.impact
